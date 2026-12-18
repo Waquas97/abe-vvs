@@ -49,6 +49,12 @@ Examples:
 ### In-Memory Operations (Default)
 - All frame downloads and decryptions are performed in memory for maximum speed and efficiency.
 - Disk writes are only performed if `--write-output` is specified.
+  
+### Key loading and deserialization
+- The CP-ABE public and private keys are loaded and deserialized once during client initialization in `cpabe_ctx_init()` (`src/cpabe_shim.c`) and retained in memory as `g_pub` and `g_prv`.
+- Subsequent frame decryptions through `cpabe_decrypt_ply_buffer()` (`src/cpabe_shim.c`) reuse these deserialized keys, eliminating repeated key loading and deserialization overhead.
+- Key initialization is excluded from per-frame decryption runtime measurements, whereas ciphertext deserialization (`bswabe_cph_unserialize()`) is performed for each encrypted frame and included in the measurements.
+  
 
 ### Output File Flag
 - If `--write-output` is set, the client writes the final decrypted and rebuilt PLY frame(s) to disk after decryption.
